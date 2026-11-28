@@ -1,77 +1,80 @@
+# Initial list of student scores
 scores = [88, 45, 92, 67, 73, 95, 81, 56, 78, 100, 62, 85, 90, 38, 71]
-print(scores)
-a = 0
-b = 0
-c = 0
-d = 0
-f = 0
-e = 0
-t = 0
 
-for score in scores:
-    e+=1
-    t+=score
-    if score >= 90:
-        print(f"{score} is A")
-        a+=1
-    elif score >= 80:
-        print(f"{score} is B")
-        b+=1
-    elif score >= 70:
-        print(f"{score} is C")
-        c+=1
-    elif score >= 60:
-        print(f"{score} is D")
-        d+=1
-    else:
-        print(f"{score} is F")
-        f+=1
-        
-print(f"{a} students have A")
-print(f"{b} students have B")
-print(f"{c} students have C")
-print(f"{d} students have D")
-print(f"{f} students have F")
-print(f"{e} students have score")
-print(f"{t} is the total of scores")
-av = t/e
-print(f"{av:.1f} is the average of scores")
-
+# Initialize tracking variables before processing the initial scores
+grade_counts = {"A": 0, "B": 0, "C": 0, "D": 0, "F": 0}
+passing_count = 0
+failing_count = 0
+score_sum = 0
 highest_score = scores[0]
+lowest_score = scores[0]
+
+# Compute totals, min/max, pass/fail counts, and grade distribution in one pass
 for score in scores:
+    score_sum += score
+
     if score > highest_score:
         highest_score = score
-print(f"the highest score is {highest_score}")
-
-lowest_score = scores[0]
-for score in scores:
     if score < lowest_score:
         lowest_score = score
-print(f"the lowest score is {lowest_score}")
 
-p = 0
-l = 0
-for score in scores:
-    if score >= 60:
-        p += 1
+    if score >= 90:
+        grade_counts["A"] += 1
+        passing_count += 1
+    elif score >= 80:
+        grade_counts["B"] += 1
+        passing_count += 1
+    elif score >= 70:
+        grade_counts["C"] += 1
+        passing_count += 1
+    elif score >= 60:
+        grade_counts["D"] += 1
+        passing_count += 1
     else:
-        l += 1
-print(f"passing: {p} {p*100/e}%")
-print(f"failing: {l} {f*100/e}%")
-# Uses a while loop to let the user enter additional scores. After each entry, display the updated average. Stop when the user types "done".
-add = ""
-while add != "done":
-    add = input("Enter additional score (or type 'done'): ")
-    
-    if add == "done":
+        grade_counts["F"] += 1
+        failing_count += 1
+
+total_scores = len(scores)
+average_score = score_sum / total_scores
+passing_pct = (passing_count / total_scores) * 100
+failing_pct = (failing_count / total_scores) * 100
+
+# Display formatted summary statistics and letter grade breakdown
+print("=== Grade Analyzer ===")
+print(f"Total scores: {total_scores}")
+print(f"Average: {average_score:.1f}")
+print(f"Highest: {highest_score}")
+print(f"Lowest: {lowest_score}")
+print(f"Passing: {passing_count} ({passing_pct:.1f}%)")
+print(f"Failing: {failing_count} ({failing_pct:.1f}%)")
+
+print("\nGrade Distribution:")
+for letter in ["A", "B", "C", "D", "F"]:
+    print(f"{letter}: {grade_counts[letter]} students")
+
+# Allow adding extra scores until the user enters 'done' (case-insensitive)
+print("\n--- Add More Scores ---")
+running_sum = score_sum
+
+while True:
+    user_input = input("Enter a score (or 'done' to finish): ").strip()
+
+    if user_input.lower() == "done":
         break
-        
-    score = int(add)
-    scores.append(score)
-    
-    average = sum(scores) / len(scores)
-    print(f"Updated average: {average:.2f}")
 
-print("\nFinal scores list:", scores)
+    try:
+        new_score = float(user_input)
+        # Keep valid exam scores within the standard 0-100 range
+        if not 0 <= new_score <= 100:
+            print("Invalid score. Please enter a number between 0 and 100.")
+            continue
 
+        scores.append(new_score)
+        running_sum += new_score
+        updated_avg = running_sum / len(scores)
+        print(f"Updated average: {updated_avg:.1f}")
+    except ValueError:
+        print("Invalid input. Please enter a numeric score or 'done'.")
 
+final_avg = running_sum / len(scores)
+print(f"\nFinal average: {final_avg:.1f}")
